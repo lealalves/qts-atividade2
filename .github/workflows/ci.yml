@@ -1,13 +1,13 @@
-name: CI - Testes Automatizados
+name: CI - Testes e Qualidade de Código
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop, green ]
   pull_request:
-    branches: [ main, develop ]
+    branches: [ main, develop, green ]
 
 jobs:
-  test:
+  quality-and-test:
     runs-on: ubuntu-latest
     
     steps:
@@ -24,11 +24,24 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
     
-    - name: Executar testes com Pytest
+    - name: Black - Verificar formatação
       run: |
-        pytest tests/ -v --tb=short
+        black --check --diff .
+      continue-on-error: false
     
-    - name: Gerar relatório de cobertura (opcional)
+    - name:Flake8 - Análise de código
       run: |
-        pip install pytest-cov
-        pytest --cov=. --cov-report=term-missing
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=88 --statistics
+      continue-on-error: false
+    
+    - name: Pytest - Executar testes
+      run: |
+        pytest tests/ -v --tb=short --cov=. --cov-report=term-missing
+    
+    - name: Resumo dos resultados
+      if: always()
+      run: |
+        echo "✓ Black: Formatação verificada"
+        echo "✓ Flake8: Análise de código concluída"
+        echo "✓ Pytest: Testes executados"

@@ -1,6 +1,10 @@
 from fastapi import FastAPI, HTTPException
 
-app = FastAPI()
+app = FastAPI(
+    title="API de Teste com TDD",
+    description="API desenvolvida seguindo metodologia TDD",
+    version="1.0.0",
+)
 
 # Simulando um banco de dados em memória
 items_db = {
@@ -11,6 +15,7 @@ items_db = {
 
 @app.get("/")
 def read_root():
+    """Endpoint raiz da API"""
     return {"message": "API de Teste com TDD"}
 
 
@@ -18,11 +23,16 @@ def read_root():
 def read_item(item_id: int):
     """
     Endpoint para buscar um item pelo ID.
-    Retorna 404 se o item não existir.
+
+    Args:
+        item_id: ID do item a ser buscado
+
+    Returns:
+        dict: Dados do item encontrado
+
+    Raises:
+        HTTPException: 404 se o item não existir
     """
     if item_id not in items_db:
-        raise HTTPException(
-            status_code=404,
-            detail="Item não existe"
-        )
+        raise HTTPException(status_code=404, detail="Item não existe")
     return items_db[item_id]
