@@ -26,7 +26,7 @@ jobs:
     
     - name: Executar testes com Pytest
       run: |
-        pytest -v --tb=short
+        pytest tests/ -v --tb=short
     
     - name: Gerar relatório de cobertura (opcional)
       run: |
